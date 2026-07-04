@@ -246,15 +246,8 @@ export default function DataTable({ data }) {
               {columns.map(col => (
                 <th key={col}>
                   <div className="th-content">
-                    <div className="th-top" onClick={() => handleSort(col)} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="th-top" onClick={() => handleSort(col)} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                       <span>{col}</span>
-                      {sortConfig.key === col ? (
-                        sortConfig.direction === 'asc' ? 
-                          <ChevronUp className="sort-icon active" size={16} /> : 
-                          <ChevronDown className="sort-icon active" size={16} />
-                      ) : (
-                        <ChevronsUpDown className="sort-icon" size={16} />
-                      )}
                     </div>
                   </div>
                 </th>
