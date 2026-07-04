@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, ChevronDown, ChevronUp, ChevronsUpDown, PackageOpen, Printer } from 'lucide-react';
+import { Search, ChevronDown, ChevronUp, ChevronsUpDown, PackageOpen, Printer, Filter } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 
@@ -9,6 +9,7 @@ export default function DataTable({ data }) {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
   const [selectedRepair, setSelectedRepair] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
   const pageSize = 50;
 
   // Assume the keys of the first object are the columns (filter out 'id' or empty)
@@ -144,14 +145,38 @@ export default function DataTable({ data }) {
   return (
     <>
       <div className="controls-container">
-        <div className="global-search">
-          <Search className="search-icon" size={18} />
-          <input 
-            type="text" 
-            placeholder="חיפוש כללי בכל השדות..." 
-            value={globalFilter}
-            onChange={(e) => { setGlobalFilter(e.target.value); setCurrentPage(1); }}
-          />
+        <div style={{ display: 'flex', flexGrow: 1, gap: '1rem', flexWrap: 'wrap' }}>
+          <div className="global-search" style={{ flexGrow: 1, margin: 0, minWidth: '250px' }}>
+            <Search className="search-icon" size={18} />
+            <input 
+              type="text" 
+              placeholder="חיפוש כללי בכל השדות..." 
+              value={globalFilter}
+              onChange={(e) => { setGlobalFilter(e.target.value); setCurrentPage(1); }}
+            />
+          </div>
+          <button 
+            className="print-hide"
+            onClick={() => setShowFilters(!showFilters)}
+            style={{ 
+              background: showFilters ? 'var(--accent-green)' : 'var(--white)', 
+              color: showFilters ? 'var(--white)' : 'var(--text-main)', 
+              border: `1px solid ${showFilters ? 'var(--accent-green)' : 'var(--border-color)'}`, 
+              padding: '0 1.25rem', 
+              borderRadius: '8px', 
+              cursor: 'pointer', 
+              display: 'flex', 
+              alignItems: 'center', 
+              gap: '0.5rem',
+              fontWeight: '600',
+              boxShadow: 'var(--shadow-sm)',
+              transition: 'all 0.2s',
+              height: '48px'
+            }}
+          >
+            <Filter size={18} />
+            סינון מתקדם
+          </button>
         </div>
         <div className="stats-card">
           <span>סה״כ תוצאות:</span>
@@ -167,6 +192,52 @@ export default function DataTable({ data }) {
         </div>
       </div>
 
+      <AnimatePresence>
+        {showFilters && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0, marginBottom: 0 }}
+            animate={{ height: 'auto', opacity: 1, marginBottom: '1.5rem' }}
+            exit={{ height: 0, opacity: 0, marginBottom: 0 }}
+            className="print-hide"
+            style={{ overflow: 'hidden' }}
+          >
+            <div style={{ 
+              background: 'var(--white)', 
+              padding: '1.5rem', 
+              borderRadius: '8px', 
+              boxShadow: 'var(--shadow-sm)',
+              border: '1px solid var(--border-color)',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+              gap: '1rem'
+            }}>
+              {columns.map(col => (
+                <div key={col} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-muted)' }}>{col}</label>
+                  <input 
+                    type="text" 
+                    placeholder={`סנן לפי ${col}...`}
+                    value={columnFilters[col] || ''}
+                    onChange={(e) => handleColumnFilterChange(col, e.target.value)}
+                    style={{ 
+                      padding: '0.6rem 1rem', 
+                      borderRadius: '6px', 
+                      border: '1px solid var(--border-color)',
+                      fontFamily: 'inherit',
+                      fontSize: '0.9rem',
+                      outline: 'none',
+                      transition: 'border-color 0.2s'
+                    }}
+                    onFocus={(e) => e.target.style.borderColor = 'var(--accent-green)'}
+                    onBlur={(e) => e.target.style.borderColor = 'var(--border-color)'}
+                  />
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="table-wrapper">
         <table className="data-table">
           <thead>
@@ -175,7 +246,7 @@ export default function DataTable({ data }) {
               {columns.map(col => (
                 <th key={col}>
                   <div className="th-content">
-                    <div className="th-top" onClick={() => handleSort(col)}>
+                    <div className="th-top" onClick={() => handleSort(col)} style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span>{col}</span>
                       {sortConfig.key === col ? (
                         sortConfig.direction === 'asc' ? 
@@ -185,14 +256,6 @@ export default function DataTable({ data }) {
                         <ChevronsUpDown className="sort-icon" size={16} />
                       )}
                     </div>
-                    <input 
-                      type="text" 
-                      className="column-filter"
-                      placeholder={`סנן ${col}...`}
-                      value={columnFilters[col] || ''}
-                      onChange={(e) => handleColumnFilterChange(col, e.target.value)}
-                      onClick={(e) => e.stopPropagation()}
-                    />
                   </div>
                 </th>
               ))}
